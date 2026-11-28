@@ -59,11 +59,24 @@ final class MenuBarController {
         title: "开机自启", action: #selector(toggleAutoStart), keyEquivalent: ""
     )
 
+    private static func whiteIcon() -> NSImage? {
+        guard let symbol = NSImage(systemSymbolName: "speaker.wave.2.fill", accessibilityDescription: nil) else {
+            return nil
+        }
+        let size = NSSize(width: 18, height: 18)
+        let image = NSImage(size: size)
+        image.lockFocus()
+        NSColor.white.setFill()
+        NSRect(origin: .zero, size: size).fill()
+        symbol.draw(in: NSRect(origin: .zero, size: size), from: .zero, operation: .destinationIn, fraction: 1)
+        image.unlockFocus()
+        image.isTemplate = false
+        return image
+    }
+
     init() {
-        let image = NSImage(systemSymbolName: "speaker.wave.2.fill", accessibilityDescription: "MacVoice")
-        image?.isTemplate = true
-        item.button?.image = image
-        item.button?.contentTintColor = .controlAccentColor
+        item.button?.image = Self.whiteIcon()
+        item.button?.contentTintColor = .white
 
         autoStartItem.target = self
         let quitItem = NSMenuItem(title: "退出 MacVoice", action: #selector(quit), keyEquivalent: "q")
