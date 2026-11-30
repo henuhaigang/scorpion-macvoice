@@ -37,11 +37,20 @@ final class VolumeHUD {
         barView?.level = muted ? 0 : level
         percentLabel?.stringValue = muted ? "静音" : "\(Int(level * 100))%"
 
+        Self.place(window)
+        window.alphaValue = 1
         window.orderFrontRegardless()
         hideTimer?.invalidate()
         hideTimer = Timer.scheduledTimer(withTimeInterval: 1.3, repeats: false) { [weak self] _ in
-            self?.window?.orderOut(nil)
+            self?.window?.alphaValue = 0
         }
+    }
+
+    private static func place(_ window: NSWindow) {
+        let size = window.frame.size
+        let screen = NSScreen.main?.frame ?? NSRect(x: 0, y: 0, width: 1920, height: 1080)
+        let origin = NSPoint(x: screen.maxX - size.width - 20, y: screen.maxY - size.height - 50)
+        window.setFrame(NSRect(origin: origin, size: size), display: false)
     }
 
     private func buildWindow() {
@@ -83,10 +92,9 @@ final class VolumeHUD {
         window.hasShadow = true
         window.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.statusWindow)) + 1)
         window.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
-
-        let screen = NSScreen.main?.frame ?? NSRect(x: 0, y: 0, width: 1920, height: 1080)
-        let origin = NSPoint(x: screen.maxX - size.width - 20, y: screen.maxY - size.height - 50)
-        window.setFrame(NSRect(origin: origin, size: size), display: false)
+        window.ignoresMouseEvents = true
+        window.alphaValue = 0
+        Self.place(window)
 
         self.window = window
         self.iconView = icon
